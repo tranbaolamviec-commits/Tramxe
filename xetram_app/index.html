@@ -22,7 +22,10 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
 input,select{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .btn{display:inline-block;font:inherit;font-weight:800;background:var(--leaf);color:#fff;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;text-decoration:none}
 .btn.alt{background:#fff;color:var(--leaf);border:1px solid var(--leaf)}.btn:disabled{opacity:.4;cursor:default}
-.hero .btn{background:#fff;color:var(--leaf)}
+.card{font:inherit;color:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;cursor:pointer}
+.card:hover{border-color:var(--leaf)}.card svg,dialog svg{display:block;width:100%;background:var(--soft)}.card div{padding:14px 18px}
+dialog{border:0;border-radius:18px;padding:0;width:min(460px,92vw);color:var(--ink);overflow:auto}dialog::backdrop{background:#0008}dialog .in{padding:18px}
+dialog table{width:100%;border-collapse:collapse;margin-bottom:14px}dialog td{border-bottom:1px solid var(--line);padding:6px 0}
 :focus-visible{outline:3px solid #8fc93a;outline-offset:2px}
 .dock{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.dock i{width:12px;height:32px;border-radius:6px;border:2px solid var(--line)}.dock i.on{background:#7cbc3f;border-color:#7cbc3f}
 .tag{background:var(--soft);border-radius:20px;padding:2px 12px;font-size:13px;font-weight:600}
@@ -33,11 +36,19 @@ footer{padding:36px 0}
 <body>
 <header><nav class="w" id="nav"></nav></header>
 <main class="w" id="app"></main>
+<dialog id="info"></dialog>
 <footer class="w mute">Bản mẫu minh họa: trạm, giá, số xe không có thật và chưa thanh toán trực tuyến. Tài khoản, đơn chỉ lưu trên trình duyệt này, đừng dùng mật khẩu thật.</footer>
 <script>
 const $=s=>document.querySelector(s);
 const TYPES=[["Xe phổ thông",10000],["Xe địa hình",18000],["Xe điện trợ lực",30000]];
 const ST=[["Bến Thành","Quận 1",[5,2,1]],["Nguyễn Huệ","Quận 1",[3,1,2]],["Hồ Con Rùa","Quận 3",[4,2,0]],["Cầu Khánh Hội","Quận 4",[2,0,1]],["Làng Đại học","Thủ Đức",[7,3,2]]];
+const INFO=[["Dạo phố, đi học, đi làm quãng ngắn","14 kg","1 tốc độ","Giỏ trước, chuông, đèn"],["Đường xấu, dốc, đạp thể dục","15 kg","21 tốc độ","Phuộc nhún, lốp gai, phanh đĩa"],["Đi xa, lên dốc nhẹ nhàng","23 kg","7 tốc độ","Pin đi khoảng 40 km, đèn, giỏ"]];
+function bike(i){if(window.PHOTOS&&PHOTOS[i])return`<img src="${PHOTOS[i]}" alt="${TYPES[i][0]}" style="display:block;width:100%;aspect-ratio:32/19;object-fit:cover">`;const tire=i===1?11:6,w=x=>`<circle cx="${x}" cy="130" r="42" fill="none" stroke="#1d3311" stroke-width="${tire}"/><circle cx="${x}" cy="130" r="5" fill="#1d3311"/>`;
+ return`<svg viewBox="0 0 320 190" role="img" aria-label="Hình minh họa ${TYPES[i][0]}">${w(75)}${w(245)}<g fill="none" stroke="${["#3f7d20","#d9771e","#2463a8"][i]}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M75 130L125 72H212L160 130H75M125 72L160 130M212 72L245 130M212 72L205 48H228M125 72L118 56"/></g><path d="M102 54h34" stroke="#1d3311" stroke-width="9" stroke-linecap="round"/><circle cx="160" cy="130" r="13" fill="#7cbc3f"/>${i===0?'<path d="M232 58h38l-6 28h-26z" fill="#7cbc3f"/>':""}${i===2?'<rect x="160" y="84" width="22" height="46" rx="6" transform="rotate(42 171 107)" fill="#1d3311"/><path d="M175 95l-8 13h9l-7 12" stroke="#ffd23f" stroke-width="3" fill="none"/>':""}</svg>`}
+const cards=()=>`<div class="grid">${TYPES.map((t,i)=>`<button type="button" class="card" data-bike="${i}">${bike(i)}<div><b>${t[0]}</b><br>${vnd(t[1])}/giờ<br><span class="mute">${INFO[i][0]}. Bấm để xem chi tiết</span></div></button>`).join("")}</div>`;
+function show(i){const n=INFO[i],d=$("#info");
+ d.innerHTML=`${bike(i)}<div class="in"><h2 style="margin:0 0 8px">${TYPES[i][0]}</h2><p>${n[0]}</p><table>${[["Giá thuê",vnd(TYPES[i][1])+"/giờ"],["Trọng lượng",n[1]],["Truyền động",n[2]],["Trang bị",n[3]]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table><button type="button" class="btn" data-go="thue-xe">Chọn trạm để thuê</button> <button type="button" class="btn alt" data-go="">Đóng</button></div>`;
+ d.showModal()}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let route="trang-chu";
 let users=load("xt_users",[]),orders=load("xt_orders",[]),me=load("xt_me",null),pick=null;
@@ -67,7 +78,7 @@ function finder(){const hours=[...Array(17)].map((_,i)=>[i+5,i+5+":00"]);
 
 const views={
 "trang-chu":()=>`<div class="hero"><h1>Đặt xe đạp sẵn ở trạm gần bạn</h1>${finder()}</div>
- <h2>Bảng giá</h2><div class="grid">${TYPES.map(t=>`<div class="box"><b>${t[0]}</b><br>${vnd(t[1])}/giờ</div>`).join("")}</div>
+ <h2>Các loại xe</h2>${cards()}
  <h2>Thuê xe thế nào</h2><ol><li>Đăng ký tài khoản bằng số điện thoại.</li><li>Chọn giờ, trạm và loại xe, rồi xác nhận đơn.</li><li>Đọc mã đơn tại trạm để nhận và trả xe.</li></ol>`,
 "thue-xe":()=>{const late=start(q)<Date.now();
  return`<h2>Chọn trạm</h2>${finder()}<p class="err">${late?"Giờ nhận đã qua, hãy chọn giờ khác.":""}</p><div class="grid">${ST.map((s,i)=>{if(q.area&&s[1]!==q.area)return"";const n=TYPES.reduce((a,_,t)=>a+left(i,t),0),all=s[2].reduce((a,b)=>a+b);
@@ -92,6 +103,8 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');i
 
 document.addEventListener("change",e=>{if(e.target.id==="type")total()});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.bike){show(+b.dataset.bike);return}
+ if(b.dataset.go!==undefined){$("#info").close();if(b.dataset.go)go(b.dataset.go)}
  if(b.dataset.st){pick=+b.dataset.st;go(me?"xac-nhan":"dang-nhap")}
  if(b.dataset.cancel){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Bấm lần nữa để hủy";return}orders.find(o=>o.code===b.dataset.cancel).cancel=true;save();render()}
  if(b.id==="logout"){me=null;pick=null;save();go("trang-chu")}});
